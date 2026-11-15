@@ -1,4 +1,4 @@
-FROM fedora:44 AS builder
+FROM fedora:45 AS builder
 
 RUN dnf install -y \
         rust \
@@ -17,7 +17,7 @@ COPY . .
 
 RUN cargo build --release -p arc-daemon
 
-FROM fedora:44
+FROM fedora:45
 
 RUN dnf install -y \
         flatpak \
