@@ -108,6 +108,7 @@ fn main() {
     let builder = unsafe {
         builder.cc_builder(|cc| {
             cc.include("/usr/include/KF6/KI18n");
+            cc.include("/usr/include/KF6/KI18nQml");
             cc.include("/usr/include/KF6/KDBusAddons");
             cc.include("/usr/include/KF6/KWindowSystem");
             cc.include("/usr/include/qt6/QtDBus");
