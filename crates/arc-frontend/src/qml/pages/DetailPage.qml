@@ -113,6 +113,15 @@ Kirigami.ScrollablePage {
             }
 
             Kirigami.InlineMessage {
+                readonly property string message: DetailController.installed ? DetailController.removeRestriction : DetailController.installRestriction
+                Layout.fillWidth: true
+                visible: message.length > 0
+                type: Kirigami.MessageType.Warning
+                text: message
+                showCloseButton: false
+            }
+
+            Kirigami.InlineMessage {
                 Layout.fillWidth: true
                 visible: root.leftoverEntryForThisApp !== null
                 type: Kirigami.MessageType.Information

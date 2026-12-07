@@ -36,6 +36,9 @@ pub trait ArcDaemon {
     async fn install_package(&self, package_id: &str, notify: bool) -> zbus::Result<String>;
     async fn install_flatpakref(&self, url: &str, notify: bool) -> zbus::Result<String>;
     async fn remove_package(&self, package_id: &str, notify: bool) -> zbus::Result<String>;
+    /// What the organization's policies refuse for a package: the message
+    /// for installing it and for removing it, empty when allowed.
+    async fn policy_restrictions(&self, package_id: &str) -> zbus::Result<(String, String)>;
     async fn remove_package_with_data(
         &self,
         package_id: &str,

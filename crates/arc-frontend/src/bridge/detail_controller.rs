@@ -30,6 +30,8 @@ pub mod qobject {
         #[qproperty(QString, eula_url, cxx_name = "eulaUrl")]
         #[qproperty(QString, extensions_json, cxx_name = "extensionsJson")]
         #[qproperty(bool, installed)]
+        #[qproperty(QString, install_restriction, cxx_name = "installRestriction")]
+        #[qproperty(QString, remove_restriction, cxx_name = "removeRestriction")]
         #[qproperty(bool, busy)]
         #[qproperty(f32, progress)]
         #[qproperty(QStringList, screenshots)]
@@ -107,6 +109,8 @@ pub struct DetailControllerRust {
     eula_url: QString,
     extensions_json: QString,
     installed: bool,
+    install_restriction: QString,
+    remove_restriction: QString,
     busy: bool,
     progress: f32,
     screenshots: QStringList,
@@ -136,6 +140,8 @@ impl Default for DetailControllerRust {
             eula_url: QString::default(),
             extensions_json: QString::default(),
             installed: false,
+            install_restriction: QString::default(),
+            remove_restriction: QString::default(),
             busy: false,
             progress: 0.0,
             screenshots: QStringList::default(),
@@ -198,6 +204,24 @@ fn apply_detail(mut this: Pin<&mut qobject::DetailController>, d: &Detail) {
         .map(|s| QString::from(s.as_str()))
         .collect();
     this.as_mut().set_full_screenshots(QStringList::from(&full));
+}
+
+// what the organization's Policy Manager refuses for this app, shown on the
+// page before anyone clicks install or remove
+fn fetch_restrictions(mut this: Pin<&mut qobject::DetailController>, pkg_id: String) {
+    this.as_mut().set_install_restriction(QString::default());
+    this.as_mut().set_remove_restriction(QString::default());
+    let qt_thread = this.qt_thread();
+    runtime::spawn(async move {
+        let Some(proxy) = runtime::proxy().await else { return };
+        let Ok((install, remove)) = proxy.policy_restrictions(&pkg_id).await else { return };
+        let _ = qt_thread.queue(move |mut this| {
+            if this.id.to_string() == pkg_id {
+                this.as_mut().set_install_restriction(QString::from(&install));
+                this.as_mut().set_remove_restriction(QString::from(&remove));
+            }
+        });
+    });
 }
 
 fn reset_fields(mut this: Pin<&mut qobject::DetailController>) {
@@ -368,6 +392,7 @@ impl qobject::DetailController {
         let pkg_id_str = pkg_id.to_string();
         self.as_mut().set_id(pkg_id);
         reset_fields(self.as_mut());
+        fetch_restrictions(self.as_mut(), pkg_id_str.clone());
         self.as_mut().set_loading(true);
         self.as_mut().set_refining(false);
 
@@ -390,6 +415,7 @@ impl qobject::DetailController {
         let pkg_id_str = pkg_id.to_string();
         self.as_mut().set_id(pkg_id);
         reset_fields(self.as_mut());
+        fetch_restrictions(self.as_mut(), pkg_id_str.clone());
         self.as_mut().set_name(name);
         self.as_mut().set_summary(summary);
         self.as_mut().set_icon_url(icon_url);

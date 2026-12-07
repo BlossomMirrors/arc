@@ -1373,6 +1373,12 @@ impl ArcDaemonInterface {
         crate::policy::current().await.to_json()
     }
 
+    async fn policy_restrictions(&self, package_id: String) -> (String, String) {
+        let install = self.check_install(&package_id).await.err().unwrap_or_default();
+        let remove = self.check_remove(&package_id).await.err().unwrap_or_default();
+        (install, remove)
+    }
+
     // the next four are signal declarations, zbus generates the actual emit
     #[zbus(signal)]
     pub(crate) async fn transaction_started(
