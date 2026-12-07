@@ -35,3 +35,15 @@ msgstr ""
 msgid "{} package can be updated"
 msgid_plural "{} packages can be updated"
 msgstr[0] ""
+
+msgid "Your organization doesn't allow this app"
+msgstr "Tổ chức của bạn không cho phép ứng dụng này"
+
+msgid "Your organization allows only selected apps"
+msgstr "Tổ chức của bạn chỉ cho phép các ứng dụng được chọn"
+
+msgid "Your organization doesn't allow installing apps"
+msgstr "Tổ chức của bạn không cho phép cài đặt ứng dụng"
+
+msgid "Your organization doesn't allow removing apps"
+msgstr "Tổ chức của bạn không cho phép gỡ ứng dụng"

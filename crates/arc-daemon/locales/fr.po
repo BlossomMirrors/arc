@@ -10,3 +10,15 @@ msgstr ""
 msgid "{} package can be updated"
 msgid_plural "{} packages can be updated"
 msgstr[0] ""
+
+msgid "Your organization doesn't allow this app"
+msgstr "Votre organisation n'autorise pas cette application"
+
+msgid "Your organization allows only selected apps"
+msgstr "Votre organisation n'autorise que certaines applications"
+
+msgid "Your organization doesn't allow installing apps"
+msgstr "Votre organisation n'autorise pas l'installation d'applications"
+
+msgid "Your organization doesn't allow removing apps"
+msgstr "Votre organisation n'autorise pas la suppression d'applications"

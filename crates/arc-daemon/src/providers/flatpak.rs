@@ -54,9 +54,28 @@ fn all_installations() -> Vec<libflatpak::Installation> {
         out.push(i);
     }
     if let Ok(i) = libflatpak::Installation::new_system(cancel) {
-        out.push(i);
+        // installs go to the system installation when the organization
+        // doesn't allow installing into the user's own one
+        if crate::policy::cached().install_user {
+            out.push(i);
+        } else {
+            out.insert(0, i);
+        }
     }
     out
+}
+
+// whether an app is only in the system installation (so removing it affects
+// every account)
+pub fn installed_for_everyone(app_id: &str) -> bool {
+    let cancel = libflatpak::gio::Cancellable::NONE;
+    let in_user = libflatpak::Installation::new_user(cancel)
+        .map(|i| i.current_installed_app(app_id, cancel).is_ok())
+        .unwrap_or(false);
+    let in_system = libflatpak::Installation::new_system(cancel)
+        .map(|i| i.current_installed_app(app_id, cancel).is_ok())
+        .unwrap_or(false);
+    in_system && !in_user
 }
 
 fn installation_with_remote(remote: &str) -> Result<libflatpak::Installation, ArcError> {

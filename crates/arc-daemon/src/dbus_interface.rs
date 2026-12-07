@@ -180,6 +180,44 @@ pub struct ArcDaemonInterface {
 }
 
 impl ArcDaemonInterface {
+    // ends a transaction the organization's policies don't allow before it
+    // starts, the same way a failed one ends
+    async fn refuse(
+        &self,
+        emitter: &SignalEmitter<'_>,
+        tx_id: uuid::Uuid,
+        package_id: &str,
+        message: String,
+    ) -> String {
+        info!("Refused by policy: {package_id}: {message}");
+        self.transaction_manager.complete(tx_id, false, message.clone()).await;
+        let _ = Self::transaction_started(emitter, tx_id.to_string(), package_id.to_string()).await;
+        let _ = Self::transaction_finished(emitter, tx_id.to_string(), false, message).await;
+        tx_id.to_string()
+    }
+
+    async fn check_install(&self, package_id: &str) -> Result<(), String> {
+        let scope = match provider_from_id(package_id) {
+            Provider::Flatpak => crate::policy::Scope::Flatpak,
+            _ => crate::policy::Scope::User,
+        };
+        crate::policy::current().await.check_install(package_id, scope)
+    }
+
+    async fn check_remove(&self, package_id: &str) -> Result<(), String> {
+        let restrictions = crate::policy::current().await;
+        let everyone = match provider_from_id(package_id) {
+            Provider::Flatpak => {
+                let id = package_id.to_string();
+                tokio::task::spawn_blocking(move || crate::providers::flatpak::installed_for_everyone(&id))
+                    .await
+                    .unwrap_or(false)
+            }
+            _ => false,
+        };
+        restrictions.check_remove(everyone)
+    }
+
     // notify: caller-level opt-out. the GUI always passes true and lets
     // frontend_visible decide; the CLI passes false unless the user asked
     // for a notification with --notify.
@@ -213,6 +251,9 @@ impl ArcDaemonInterface {
             )
             .await;
         let tx_id = tx.id;
+        if let Err(message) = self.check_install(&package_id).await {
+            return self.refuse(&emitter, tx_id, &package_id, message).await;
+        }
 
         let provider = self.provider.clone();
         let tm = self.transaction_manager.clone();
@@ -344,6 +385,13 @@ impl ArcDaemonInterface {
             )
             .await;
         let tx_id = tx.id;
+        // these always install into the user's own Flatpak installation
+        let check = crate::policy::current()
+            .await
+            .check_install(&url, crate::policy::Scope::User);
+        if let Err(message) = check {
+            return self.refuse(&emitter, tx_id, &url, message).await;
+        }
 
         let provider = self.provider.clone();
         let tm = self.transaction_manager.clone();
@@ -468,6 +516,9 @@ impl ArcDaemonInterface {
             )
             .await;
         let tx_id = tx.id;
+        if let Err(message) = self.check_remove(&package_id).await {
+            return self.refuse(&emitter, tx_id, &package_id, message).await;
+        }
 
         let provider = self.provider.clone();
         let tm = self.transaction_manager.clone();
@@ -541,6 +592,9 @@ impl ArcDaemonInterface {
             )
             .await;
         let tx_id = tx.id;
+        if let Err(message) = self.check_remove(&package_id).await {
+            return self.refuse(&emitter, tx_id, &package_id, message).await;
+        }
 
         let provider = self.provider.clone();
         let tm = self.transaction_manager.clone();
@@ -1226,6 +1280,13 @@ impl ArcDaemonInterface {
             .create(TransactionType::Install, path.clone(), Provider::Flatpak)
             .await;
         let tx_id = tx.id;
+        // these always install into the user's own Flatpak installation
+        let check = crate::policy::current()
+            .await
+            .check_install(&path, crate::policy::Scope::User);
+        if let Err(message) = check {
+            return self.refuse(&emitter, tx_id, &path, message).await;
+        }
 
         let provider = self.provider.clone();
         let tm = self.transaction_manager.clone();
@@ -1304,6 +1365,12 @@ impl ArcDaemonInterface {
         });
 
         tx_id.to_string()
+    }
+
+    // what the organization's Policy Manager allows in Arc, as JSON
+    // ({"blocked", "allowed", "installUser", "installSystem", "remove"})
+    async fn get_restrictions(&self) -> String {
+        crate::policy::current().await.to_json()
     }
 
     // the next four are signal declarations, zbus generates the actual emit
