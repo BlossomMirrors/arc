@@ -21,7 +21,7 @@ elif command -v toolbox >/dev/null 2>&1; then
 fi
 
 PACKAGE_NAME=blossom-arc
-VERSION=0.4.0
+VERSION=0.5.0
 RELEASE=1
 BUILDROOT=$(pwd)/rpmbuild
 SPECS_DIR=$BUILDROOT/SPECS
