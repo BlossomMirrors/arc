@@ -27,7 +27,7 @@ pub const GRID_CARD_MIN_WIDTH: f32 = GRID * 16.0;
 pub const NAV_WIDTH: f32 = 280.0;
 pub const PAGE_PADDING: f32 = 24.0;
 pub const DARK_BANNER_LUMA: f32 = 140.0;
-pub const ACTION_WIDTH: f32 = GRID * 7.0;
+pub const ACTION_WIDTH: f32 = 112.0;
 pub const LINE_HEIGHT: f32 = 21.0;
 pub const CAPTION_HEIGHT: f32 = 17.0;
 
@@ -114,15 +114,28 @@ impl ButtonState {
 
 pub fn card_style(theme: &Theme, state: ButtonState) -> button::Style {
     let cosmic = theme.cosmic();
-    let component = &theme.current_container().component;
+    let component = &cosmic.background(theme.transparent).component;
     let background = match state {
-        ButtonState::Hovered => Some(component.base),
-        ButtonState::Pressed => Some(component.hover),
+        ButtonState::Hovered => Some(cosmic.primary(theme.transparent).base),
+        ButtonState::Pressed => Some(component.base),
         _ => None,
     };
     button::Style {
         background: background.map(|color| Background::Color(color.into())),
         border_radius: cosmic.corner_radii.radius_m.into(),
+        text_color: Some(component.on.into()),
+        icon_color: Some(component.on.into()),
+        ..button::Style::new()
+    }
+}
+
+pub fn neutral_style(theme: &Theme, state: ButtonState) -> button::Style {
+    let cosmic = theme.cosmic();
+    let component = &cosmic.background(theme.transparent).component;
+    let background = if state.lifted() { cosmic.secondary(theme.transparent).base } else { component.base };
+    button::Style {
+        background: Some(Background::Color(background.into())),
+        border_radius: cosmic.corner_radii.radius_xl.into(),
         text_color: Some(component.on.into()),
         icon_color: Some(component.on.into()),
         ..button::Style::new()
@@ -255,7 +268,7 @@ pub fn item_buttons<'a>(
     };
     if busy {
         return row
-            .push(action(tr!("Cancel"), theme::Button::Standard, Msg::CancelFor(app.id.clone())))
+            .push(action(tr!("Cancel"), custom_button(neutral_style), Msg::CancelFor(app.id.clone())))
             .into();
     }
     match mode {
@@ -270,7 +283,7 @@ pub fn item_buttons<'a>(
                     Some(Message::Tx(Msg::Remove(app.clone()))),
                 ));
             }
-            row = row.push(action(tr!("Start"), theme::Button::Suggested, Msg::Launch(app.id.clone())));
+            row = row.push(action(tr!("Start"), custom_button(neutral_style), Msg::Launch(app.id.clone())));
         }
         ButtonsMode::Install => {
             row = row.push(action(tr!("Install"), theme::Button::Suggested, Msg::RequestInstall(app.clone())));
@@ -285,7 +298,7 @@ pub fn wide_button<'a>(label: String, class: theme::Button, width: Length, on_pr
         widget::container(widget::text::body(label).ellipsize(one_line()))
             .center_x(Length::Fill)
             .center_y(Length::Fixed(spacing.space_l.into()))
-            .padding([0, spacing.space_s]),
+            .padding([0, spacing.space_xs]),
     )
     .width(width)
     .padding(0)
