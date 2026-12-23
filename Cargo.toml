@@ -8,3 +8,7 @@ members = [
 ]
 default-members = ["crates/arc-dev"]
 resolver = "2"
+
+# cosmic-text 0.19.0 plus upstream c5d32054 (ellipsized last lines start with a space); drop once a release contains it.
+[patch.crates-io]
+cosmic-text = { path = "vendor/cosmic-text" }
