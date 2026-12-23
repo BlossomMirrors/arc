@@ -346,9 +346,6 @@ msgstr "Check your connection. This retries on its own."
 msgid "Try again"
 msgstr "Try again"
 
-msgid "Developer"
-msgstr "Developer"
-
 msgid "%1 Developers"
 msgstr "%1 Developers"
 

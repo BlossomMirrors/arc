@@ -361,9 +361,6 @@ msgid ""
 "to your system. Only add repositories from sources you trust."
 msgstr ""
 
-msgid "Developer"
-msgstr ""
-
 msgid "%1 Developers"
 msgstr ""
 

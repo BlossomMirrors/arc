@@ -2,11 +2,11 @@ use crate::app::{App, AppRef, Message, Page, Seed, Task};
 use crate::runtime;
 use crate::services::blocks::{html_to_blocks, DescBlock};
 use crate::services::home::Category;
-use crate::ui;
 use crate::tr;
+use crate::ui;
 use cosmic::iced::widget::scrollable::{Direction, Scrollbar};
 use cosmic::iced::{Alignment, Length};
-use cosmic::widget;
+use cosmic::widget::{self};
 use cosmic::Element;
 use std::time::{Duration, Instant};
 
@@ -149,7 +149,10 @@ async fn build(proxy: &libarc::ArcDaemonProxy<'static>, pkg_id: &str) -> DetailD
     let package = info.ok().flatten();
     let meta = meta.unwrap_or_default();
     let screenshots = if meta.screenshots.is_empty() {
-        package.as_ref().map(|p| p.screenshots.clone()).unwrap_or_default()
+        package
+            .as_ref()
+            .map(|p| p.screenshots.clone())
+            .unwrap_or_default()
     } else {
         meta.screenshots.clone()
     };
@@ -176,12 +179,18 @@ async fn build(proxy: &libarc::ArcDaemonProxy<'static>, pkg_id: &str) -> DetailD
     )
     .await;
     let summary = if meta.summary.is_empty() {
-        package.as_ref().map(|p| p.description.clone()).unwrap_or_default()
+        package
+            .as_ref()
+            .map(|p| p.description.clone())
+            .unwrap_or_default()
     } else {
         meta.summary
     };
     DetailData {
-        remote: package.as_ref().and_then(|p| p.remote.clone()).unwrap_or_default(),
+        remote: package
+            .as_ref()
+            .and_then(|p| p.remote.clone())
+            .unwrap_or_default(),
         name: package.as_ref().map(|p| p.name.clone()).unwrap_or_default(),
         summary,
         description: meta.description,
@@ -190,7 +199,10 @@ async fn build(proxy: &libarc::ArcDaemonProxy<'static>, pkg_id: &str) -> DetailD
         verified: meta.verified,
         project_urls: meta.project_urls,
         content_rating: meta.content_rating,
-        version: package.as_ref().map(|p| p.version.clone()).unwrap_or_default(),
+        version: package
+            .as_ref()
+            .map(|p| p.version.clone())
+            .unwrap_or_default(),
         license: meta.license.unwrap_or_default(),
         eula_url: meta.eula_url.unwrap_or_default(),
         installed: package.as_ref().is_some_and(|p| p.installed),
@@ -204,7 +216,12 @@ async fn extensions(proxy: &libarc::ArcDaemonProxy<'static>, pkg_id: &str) -> Ve
         .await
         .unwrap_or_default()
         .into_iter()
-        .map(|p| Extension { id: p.id, name: p.name, summary: p.description, installed: p.installed })
+        .map(|p| Extension {
+            id: p.id,
+            name: p.name,
+            summary: p.description,
+            installed: p.installed,
+        })
         .collect()
 }
 
@@ -229,7 +246,10 @@ fn fetch(pkg_id: String) -> Task {
 
 pub async fn warm_data(pkg_id: String) -> Option<(DetailData, Vec<Extension>)> {
     let proxy = runtime::proxy().await?;
-    Some(tokio::join!(build(&proxy, &pkg_id), extensions(&proxy, &pkg_id)))
+    Some(tokio::join!(
+        build(&proxy, &pkg_id),
+        extensions(&proxy, &pkg_id)
+    ))
 }
 
 fn warm(pkg_id: String) -> Task {
@@ -326,8 +346,18 @@ impl App {
         Task::batch(tasks)
     }
 
-    pub(crate) fn prefetch_ready(&mut self, id: String, data: DetailData, extensions: Vec<Extension>) {
-        self.prefetch.ready = Some(Prefetched { id, data, extensions, at: Instant::now() });
+    pub(crate) fn prefetch_ready(
+        &mut self,
+        id: String,
+        data: DetailData,
+        extensions: Vec<Extension>,
+    ) {
+        self.prefetch.ready = Some(Prefetched {
+            id,
+            data,
+            extensions,
+            at: Instant::now(),
+        });
     }
 
     pub(crate) fn refresh_detail(&mut self) -> Task {
@@ -489,7 +519,11 @@ impl App {
         }
     }
 
-    pub(crate) fn prefetching<'a>(&self, element: Element<'a, Message>, hover: Hover) -> Element<'a, Message> {
+    pub(crate) fn prefetching<'a>(
+        &self,
+        element: Element<'a, Message>,
+        hover: Hover,
+    ) -> Element<'a, Message> {
         widget::mouse_area(element)
             .on_enter(wrap(Msg::Hover(Some(hover))))
             .on_exit(wrap(Msg::Hover(None)))
@@ -512,7 +546,12 @@ impl App {
         };
         let mut column = widget::column::with_capacity(12)
             .spacing(spacing.space_m)
-            .padding([spacing.space_m, spacing.space_l, spacing.space_xl, spacing.space_l])
+            .padding([
+                spacing.space_m,
+                spacing.space_l,
+                spacing.space_xl,
+                spacing.space_l,
+            ])
             .max_width(ui::DETAIL_WIDTH);
 
         if detail.loading {
@@ -521,7 +560,9 @@ impl App {
         }
 
         let busy = self.tx.active_for(&detail.id);
-        column = column.push(self.app_header(detail, busy.is_some()));
+        column = column
+            .push(self.app_header(detail, busy.is_some()))
+            .push(widget::divider::horizontal::default());
 
         if !detail.installed && self.leftover.iter().any(|l| *l == detail.id) {
             let mut delete = widget::button::standard(tr!("Delete Data"))
@@ -537,7 +578,6 @@ impl App {
         if let Some(tx) = busy {
             column = column.push(ui::tx_progress(tx));
         }
-        column = column.push(self.info_row(detail));
         if !detail.data.screenshots.is_empty() {
             column = column.push(self.screenshots(detail));
         }
@@ -547,7 +587,8 @@ impl App {
         if !detail.blocks.is_empty() {
             let mut used = 0;
             let mut truncated = false;
-            let mut description = widget::column::with_capacity(detail.blocks.len()).spacing(spacing.space_xs);
+            let mut description =
+                widget::column::with_capacity(detail.blocks.len()).spacing(spacing.space_xs);
             for block in &detail.blocks {
                 if !detail.expanded && used >= COLLAPSED_CHARS {
                     truncated = true;
@@ -578,7 +619,11 @@ impl App {
         }
         let links = self.project_links(detail);
         if !links.is_empty() {
-            column = column.push(widget::flex_row(links).column_spacing(spacing.space_s).row_spacing(spacing.space_xxxs));
+            column = column.push(
+                widget::flex_row(links)
+                    .column_spacing(spacing.space_s)
+                    .row_spacing(spacing.space_xxxs),
+            );
         }
         ui::page(column.into())
     }
@@ -586,59 +631,54 @@ impl App {
     fn app_header<'a>(&'a self, detail: &'a Detail, busy: bool) -> Element<'a, Message> {
         let spacing = cosmic::theme::spacing();
         let data = &detail.data;
-        let mut info = widget::column::with_capacity(4)
+        let developer = if data.developer.is_empty() {
+            tr!("%1 Developers", data.name)
+        } else {
+            data.developer.clone()
+        };
+        let mut byline = widget::row::with_capacity(3)
+            .spacing(spacing.space_xxs)
+            .align_y(Alignment::Center)
+            .push(widget::text::body(developer).class(ui::muted_text()));
+        if data.verified {
+            byline = byline.push(widget::tooltip(
+                widget::icon::from_name("checkmark-symbolic")
+                    .size(16)
+                    .icon()
+                    .class(ui::success_icon()),
+                widget::text(tr!("Verified developer")),
+                widget::tooltip::Position::Bottom,
+            ));
+        }
+        if !data.remote.is_empty() {
+            let mut remote = data.remote.chars();
+            let source = remote
+                .next()
+                .map(|c| c.to_uppercase().chain(remote).collect::<String>())
+                .unwrap_or_default();
+            byline = byline.push(widget::text::body(format!("· {source}")).class(ui::muted_text()));
+        }
+        let mut info = widget::column::with_capacity(5)
             .width(Length::Fill)
-            .push(widget::text::title2(&data.name).wrapping(ui::wrap_words()));
+            .push(widget::text::title2(&data.name).wrapping(ui::wrap_words()))
+            .push(byline);
         if !data.summary.is_empty() {
             info = info.push(widget::text::body(&data.summary).wrapping(ui::wrap_words()));
         }
         info = info
             .push(widget::Space::new().height(Length::Fixed(spacing.space_s.into())))
-            .push(ui::item_buttons(&detail.app(), detail.installed, busy, ui::ButtonsMode::Install, true));
+            .push(ui::item_buttons(
+                &detail.app(),
+                detail.installed,
+                busy,
+                ui::ButtonsMode::Install,
+                true,
+            ));
         widget::row::with_capacity(2)
             .spacing(spacing.space_m)
             .align_y(Alignment::Center)
             .push(ui::app_icon(&self.images, &data.icon_url, 128.0))
             .push(info)
-            .into()
-    }
-
-    fn info_row<'a>(&'a self, detail: &'a Detail) -> Element<'a, Message> {
-        let spacing = cosmic::theme::spacing();
-        let data = &detail.data;
-        let mut developer = widget::row::with_capacity(2)
-            .spacing(spacing.space_xxs)
-            .align_y(Alignment::Center)
-            .push(widget::text::heading(if data.developer.is_empty() {
-                tr!("%1 Developers", data.name)
-            } else {
-                data.developer.clone()
-            }));
-        if data.verified {
-            developer = developer.push(widget::tooltip(
-                widget::icon::from_name("checkmark-symbolic").size(16).icon().class(ui::success_icon()),
-                widget::text(tr!("Verified developer")),
-                widget::tooltip::Position::Bottom,
-            ));
-        }
-        let developer = widget::column::with_capacity(2)
-            .align_x(Alignment::Center)
-            .width(Length::Fill)
-            .push(developer)
-            .push(widget::text::body(tr!("Developer")));
-        let mut cells = widget::row::with_capacity(3).align_y(Alignment::Center);
-        if !data.remote.is_empty() {
-            let mut remote = data.remote.chars();
-            let source = remote.next().map(|c| c.to_uppercase().chain(remote).collect::<String>()).unwrap_or_default();
-            cells = cells
-                .push(widget::container(widget::text::body(source)).center_x(Length::Fill))
-                .push(widget::divider::vertical::default().height(Length::Fixed(32.0)));
-        }
-        widget::column::with_capacity(3)
-            .spacing(spacing.space_xxs)
-            .push(widget::divider::horizontal::default())
-            .push(cells.push(developer))
-            .push(widget::divider::horizontal::default())
             .into()
     }
 
@@ -651,7 +691,9 @@ impl App {
             let slides: Vec<Element<'a, Message>> = shots
                 .iter()
                 .enumerate()
-                .map(|(i, url)| ui::screenshot(&self.images, url, size.width, wrap(Msg::Lightbox(Some(i)))))
+                .map(|(i, url)| {
+                    ui::screenshot(&self.images, url, size.width, wrap(Msg::Lightbox(Some(i))))
+                })
                 .collect();
             let id = detail.id.clone();
             ui::drag(
@@ -659,10 +701,14 @@ impl App {
                     .direction(Direction::Horizontal(Scrollbar::hidden()))
                     .width(Length::Fill),
             )
-            .paging(index, size.width + gap, move |i| wrap(Msg::Shot(id.clone(), i)))
+            .paging(index, size.width + gap, move |i| {
+                wrap(Msg::Shot(id.clone(), i))
+            })
             .into()
         });
-        let pager = widget::container(pager).width(Length::Fill).height(Length::Fixed(ui::SHOT_HEIGHT));
+        let pager = widget::container(pager)
+            .width(Length::Fill)
+            .height(Length::Fixed(ui::SHOT_HEIGHT));
         if count < 2 {
             return pager.into();
         }
@@ -686,16 +732,29 @@ impl App {
             .list_item_padding([spacing.space_xxs, 0])
             .style(cosmic::theme::Container::Transparent);
         for ext in detail.extensions.iter().take(shown) {
-            let app = AppRef { id: ext.id.clone(), name: ext.name.clone(), icon: String::new() };
+            let app = AppRef {
+                id: ext.id.clone(),
+                name: ext.name.clone(),
+                icon: String::new(),
+            };
             let busy = self.tx.active_for(&ext.id).is_some();
             let mut item = widget::settings::item::builder(&ext.name);
             if !ext.summary.is_empty() {
                 item = item.description(&ext.summary);
             }
-            list = list.add(item.control(ui::item_buttons(&app, ext.installed, busy, ui::ButtonsMode::Install, true)));
+            list = list.add(item.control(ui::item_buttons(
+                &app,
+                ext.installed,
+                busy,
+                ui::ButtonsMode::Install,
+                true,
+            )));
         }
         if count > shown {
-            list = list.add(widget::button::text(tr!("View more")).on_press(wrap(Msg::AddonsMore(detail.id.clone()))));
+            list = list.add(
+                widget::button::text(tr!("View more"))
+                    .on_press(wrap(Msg::AddonsMore(detail.id.clone()))),
+            );
         }
         widget::column::with_capacity(2)
             .spacing(spacing.space_xxxs)
@@ -727,7 +786,9 @@ impl App {
             Ok(expression) => {
                 for item in expression.requirements() {
                     column = match &item.req.license {
-                        spdx::LicenseItem::Spdx { id, .. } => column.push(widget::text::body(id.full_name)),
+                        spdx::LicenseItem::Spdx { id, .. } => {
+                            column.push(widget::text::body(id.full_name))
+                        }
                         spdx::LicenseItem::Other(_) => column.push(proprietary()),
                     };
                 }
@@ -757,7 +818,12 @@ impl App {
         ]
         .into_iter()
         .filter(|(_, url)| !url.is_empty())
-        .map(|(label, url)| widget::button::link(label).on_press(Message::OpenUrl(url)).padding(0).into())
+        .map(|(label, url)| {
+            widget::button::link(label)
+                .on_press(Message::OpenUrl(url))
+                .padding(0)
+                .into()
+        })
         .collect()
     }
 
