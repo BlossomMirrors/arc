@@ -94,7 +94,7 @@ pub enum Message {
     NavCategory(Category),
     Navigate(Page),
     OpenApp(Seed),
-    OpenCategory(Category),
+    // OpenCategory(Category),
     Back,
     Forward,
     SearchInput(String),
@@ -651,7 +651,7 @@ impl Application for App {
             }
             Message::Navigate(page) => self.navigate(page),
             Message::OpenApp(seed) => self.open_app(seed),
-            Message::OpenCategory(category) => self.open_category(category),
+            // Message::OpenCategory(category) => self.open_category(category),
             Message::Back => {
                 if self.nav.back() {
                     self.page_changed(false)

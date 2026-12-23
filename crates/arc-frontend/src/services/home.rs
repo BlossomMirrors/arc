@@ -50,7 +50,7 @@ pub enum SectionKind {
     #[default]
     P,
     Br,
-    Categories,
+    //Categories,
     AppRow,
     AppGrid,
     AppWideGrid,
@@ -69,7 +69,7 @@ pub struct HomeSection {
     pub link_title: String,
     pub link_items: Vec<LinkItem>,
     pub app_cloud_overlay: bool,
-    pub categories: Vec<Category>,
+    //pub categories: Vec<Category>,
     #[serde(skip)]
     pub loading: bool,
 }
@@ -292,9 +292,9 @@ pub async fn plan_home(
     let installed_ids = installed_raw;
     let app_meta_map = app_meta_raw;
 
-    let show_categories = fp_sections
-        .iter()
-        .any(|s| matches!(s, FpSection::Categories));
+    // let show_categories = fp_sections
+    //     .iter()
+    //     .any(|s| matches!(s, FpSection::Categories));
 
     let mut sections = Vec::with_capacity(fp_sections.len());
     let mut pending = Vec::new();
@@ -326,15 +326,15 @@ pub async fn plan_home(
                 kind: SectionKind::Br,
                 ..Default::default()
             },
-            FpSection::Categories => HomeSection {
-                kind: SectionKind::Categories,
-                categories: if show_categories {
-                    build_categories()
-                } else {
-                    vec![]
-                },
-                ..Default::default()
-            },
+            // FpSection::Categories => HomeSection {
+            //     kind: SectionKind::Categories,
+            //     categories: if show_categories {
+            //         build_categories()
+            //     } else {
+            //         vec![]
+            //     },
+            //     ..Default::default()
+            // },
             FpSection::Top => HomeSection {
                 kind: SectionKind::AppWideGrid,
                 title: "Popular".into(),

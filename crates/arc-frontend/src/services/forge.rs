@@ -164,7 +164,7 @@ pub enum FpSection {
     Charts {
         cards: bool,
     },
-    Categories,
+    // Categories,
     LinksSection {
         title: String,
         title_lang: String,
@@ -311,7 +311,7 @@ fn parse_frontpage_for(xml: &str, user_lang: &str) -> Vec<FpSection> {
             "charts" => Some(FpSection::Charts {
                 cards: node.attribute("cards") != Some("false"),
             }),
-            "categories" => Some(FpSection::Categories),
+            // "categories" => Some(FpSection::Categories),
             "br" => Some(FpSection::Br),
             "h1" => text_section(node, FpSection::H1),
             "h2" => text_section(node, FpSection::H2),

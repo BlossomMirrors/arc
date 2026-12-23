@@ -122,7 +122,7 @@ fn is_empty_section(section: &HomeSection) -> bool {
         && section.hero_items.is_empty()
         && section.editorial_items.is_empty()
         && section.link_items.is_empty()
-        && section.categories.is_empty()
+        // && section.categories.is_empty()
 }
 
 fn worth_snapshotting(sections: &[HomeSection]) -> bool {
@@ -479,32 +479,32 @@ impl App {
                     .into(),
                 SectionKind::Br if row == 0 => return None,
                 SectionKind::Br => widget::divider::horizontal::default().into(),
-                SectionKind::Categories => {
-                    let cards: Vec<Element<'a, Message>> = section
-                        .categories
-                        .iter()
-                        .map(|c| {
-                            self.prefetching(
-                                ui::category_card(
-                                    crate::app::lists::tr_dynamic(&c.label),
-                                    &c.icon_name,
-                                    &c.color,
-                                    Message::OpenCategory(c.clone()),
-                                ),
-                                Hover::Category(c.clone()),
-                            )
-                        })
-                        .collect();
-                    widget::column::with_capacity(2)
-                        .spacing(spacing.space_s)
-                        .push(widget::text::title3(tr!("Categories")))
-                        .push(
-                            widget::container(ui::grid_columns(cards, 3, spacing.space_s))
-                                .max_width(ui::CATEGORIES_WIDTH)
-                                .center_x(Length::Fill),
-                        )
-                        .into()
-                }
+                // SectionKind::Categories => {
+                //     let cards: Vec<Element<'a, Message>> = section
+                //         .categories
+                //         .iter()
+                //         .map(|c| {
+                //             self.prefetching(
+                //                 ui::category_card(
+                //                     crate::app::lists::tr_dynamic(&c.label),
+                //                     &c.icon_name,
+                //                     &c.color,
+                //                     Message::OpenCategory(c.clone()),
+                //                 ),
+                //                 Hover::Category(c.clone()),
+                //             )
+                //         })
+                //         .collect();
+                //     widget::column::with_capacity(2)
+                //         .spacing(spacing.space_s)
+                //         .push(widget::text::title3(tr!("Categories")))
+                //         .push(
+                //             widget::container(ui::grid_columns(cards, 3, spacing.space_s))
+                //                 .max_width(ui::CATEGORIES_WIDTH)
+                //                 .center_x(Length::Fill),
+                //         )
+                //         .into()
+                // }
                 SectionKind::AppRow => {
                     return Some(if section.loading {
                         self.titled(

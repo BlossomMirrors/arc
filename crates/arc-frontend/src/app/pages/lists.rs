@@ -1,6 +1,6 @@
 use crate::app::detail::Hover;
 use crate::app::transactions::TxKind;
-use crate::app::{App, Message, Page, Seed, Task};
+use crate::app::{App, Message, /* Page, */ Seed, Task};
 use crate::runtime;
 use crate::services::home::{Card, Category};
 use crate::ui;
@@ -516,11 +516,11 @@ impl App {
         task
     }
 
-    pub(crate) fn open_category(&mut self, category: Category) -> Task {
-        let id = category.id.clone();
-        let task = self.prefetch_category(category);
-        Task::batch([task, self.navigate(Page::Category(id))])
-    }
+    // pub(crate) fn open_category(&mut self, category: Category) -> Task {
+    //     let id = category.id.clone();
+    //     let task = self.prefetch_category(category);
+    //     Task::batch([task, self.navigate(Page::Category(id))])
+    // }
 
     pub(crate) fn view_list(&self, key: &ListKey) -> Element<'_, Message> {
         let Some(list) = self.list(key) else {

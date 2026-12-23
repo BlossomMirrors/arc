@@ -130,35 +130,35 @@ pub fn grid_card<'a>(
         .into()
 }
 
-fn tinted(color: Color) -> impl Fn(&Theme, ButtonState) -> button::Style + Clone {
-    move |theme, state| {
-        let alpha = if state.lifted() { 0.92 } else { 1.0 };
-        button::Style {
-            background: Some(Background::Color(Color { a: alpha, ..color })),
-            border_radius: theme.cosmic().corner_radii.radius_m.into(),
-            text_color: Some(Color::WHITE),
-            icon_color: Some(Color::WHITE),
-            ..button::Style::new()
-        }
-    }
-}
+// fn tinted(color: Color) -> impl Fn(&Theme, ButtonState) -> button::Style + Clone {
+//     move |theme, state| {
+//         let alpha = if state.lifted() { 0.92 } else { 1.0 };
+//         button::Style {
+//             background: Some(Background::Color(Color { a: alpha, ..color })),
+//             border_radius: theme.cosmic().corner_radii.radius_m.into(),
+//             text_color: Some(Color::WHITE),
+//             icon_color: Some(Color::WHITE),
+//             ..button::Style::new()
+//         }
+//     }
+// }
 
-pub fn category_card<'a>(label: String, icon: &'a str, color: &str, on_press: Message) -> Element<'a, Message> {
-    let spacing = cosmic::theme::spacing();
-    let color = parse_color(color);
-    let content = widget::row::with_capacity(2)
-        .spacing(spacing.space_s)
-        .align_y(Alignment::Center)
-        .push(widget::icon::from_name(icon).size(32))
-        .push(widget::text::heading(label).ellipsize(one_line()));
-    widget::button::custom(content)
-        .padding(spacing.space_m)
-        .width(Length::Fill)
-        .height(Length::Fixed(GRID * 5.0))
-        .class(custom_button(tinted(color)))
-        .on_press(on_press)
-        .into()
-}
+// pub fn category_card<'a>(label: String, icon: &'a str, color: &str, on_press: Message) -> Element<'a, Message> {
+//     let spacing = cosmic::theme::spacing();
+//     let color = parse_color(color);
+//     let content = widget::row::with_capacity(2)
+//         .spacing(spacing.space_s)
+//         .align_y(Alignment::Center)
+//         .push(widget::icon::from_name(icon).size(32))
+//         .push(widget::text::heading(label).ellipsize(one_line()));
+//     widget::button::custom(content)
+//         .padding(spacing.space_m)
+//         .width(Length::Fill)
+//         .height(Length::Fixed(GRID * 5.0))
+//         .class(custom_button(tinted(color)))
+//         .on_press(on_press)
+//         .into()
+// }
 
 pub fn category_header<'a>(label: String, icon: &'a str, color: &str) -> Element<'a, Message> {
     let spacing = cosmic::theme::spacing();
