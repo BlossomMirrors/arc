@@ -1,5 +1,9 @@
 # Arc
 
+# Libcosmic frontend rewrite
+
+for someone to experiment on. this doesnt mean anything for the KDE Desktop yet. The heavy cosmic design is also more like a placeholder design.
+
 Arc Store is a Linux software manager that provides a unified interface for managing
 both Flatpak and native system packages. It wraps Flatpak (via libflatpak) and
 PackageKit both together with Appstream data behind a single D-Bus daemon, then exposes that daemon to a CLI tool
@@ -15,7 +19,7 @@ arc/
     libarc/          Shared types and client library (D-Bus proxy)
     arc-daemon/      Background daemon (D-Bus service)
     arc-cli/         Command-line interface
-    arc-frontend/    GUI application (Slint)
+    arc-frontend/    GUI application (libcosmic)
 ```
 
 ### libarc
@@ -67,11 +71,11 @@ status line until the operation completes or fails.
 
 ### arc-frontend
 
-Graphical application built with Slint. It connects to the daemon at startup
-(gracefully degrading with a warning if the daemon is unavailable), loads the
-installed application list, and presents a searchable package list with
-install/remove buttons and a progress indicator. Async D-Bus calls run on a
-Tokio runtime alongside the Slint event loop.
+Graphical application built with libcosmic, based on the COSMIC app template with
+a sidebar instead of a header bar. It talks to the daemon over D-Bus and shows the
+home page, curated lists, categories, search, app details, installed apps, downloads
+and settings. It follows the color scheme and accent color of the desktop through
+the XDG settings portal.
 
 ## Communication Flow
 
@@ -101,6 +105,7 @@ sudo dnf install -y \
   fontconfig-devel \
   pkgconf-pkg-config \
   PackageKit PackageKit-glib-devel \
+  libxkbcommon-devel wayland-devel \
   dbus dbus-daemon
 ```
 
