@@ -100,7 +100,7 @@ enum Flush {
 }
 
 fn flush(current: &mut String, blocks: &mut Vec<DescBlock>, how: Flush) {
-    let text = current.trim().to_string();
+    let text = current.split_whitespace().collect::<Vec<_>>().join(" ");
     current.clear();
     if text.is_empty() {
         return;
