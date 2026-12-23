@@ -402,3 +402,42 @@ msgstr "Drittanbietersoftware hat weitreichenden Zugriff auf Systemressourcen un
 
 msgid "Adding a third-party repository gives it the ability to distribute software to your system. Only add repositories from sources you trust."
 msgstr "Eine Drittanbieter-Paketquelle kann nach dem Hinzufügen Software auf dein System verteilen. Füge nur Paketquellen aus Quellen hinzu, denen du vertraust."
+
+msgid "Developer"
+msgstr "Entwickler"
+
+msgid "%1 Developers"
+msgstr "%1 Entwickler"
+
+msgid "Multimedia"
+msgstr "Multimedia"
+
+msgid "Developer Tools"
+msgstr "Entwicklung"
+
+msgid "Education"
+msgstr "Lernprogramme"
+
+msgid "Graphics"
+msgstr "Grafik"
+
+msgid "Internet"
+msgstr "Internet"
+
+msgid "Science"
+msgstr "Wissenschaft & Mathematik"
+
+msgid "System"
+msgstr "System"
+
+msgid "Utilities"
+msgstr "Dienstprogramme"
+
+msgid "Version %1"
+msgstr "Version %1"
+
+msgid "Licenses"
+msgstr "Lizenzen"
+
+msgid "View more"
+msgstr "Mehr ansehen"

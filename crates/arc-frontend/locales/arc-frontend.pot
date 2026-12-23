@@ -360,3 +360,42 @@ msgid ""
 "Adding a third-party repository gives it the ability to distribute software "
 "to your system. Only add repositories from sources you trust."
 msgstr ""
+
+msgid "Developer"
+msgstr ""
+
+msgid "%1 Developers"
+msgstr ""
+
+msgid "Multimedia"
+msgstr ""
+
+msgid "Developer Tools"
+msgstr ""
+
+msgid "Education"
+msgstr ""
+
+msgid "Graphics"
+msgstr ""
+
+msgid "Internet"
+msgstr ""
+
+msgid "Science"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Utilities"
+msgstr ""
+
+msgid "Version %1"
+msgstr ""
+
+msgid "Licenses"
+msgstr ""
+
+msgid "View more"
+msgstr ""
