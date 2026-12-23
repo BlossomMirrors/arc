@@ -58,24 +58,6 @@ pub enum SectionKind {
     Links,
 }
 
-impl SectionKind {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            SectionKind::H1 => "h1",
-            SectionKind::H2 => "h2",
-            SectionKind::H3 => "h3",
-            SectionKind::P => "p",
-            SectionKind::Br => "br",
-            SectionKind::Categories => "categories",
-            SectionKind::AppRow => "app-row",
-            SectionKind::AppGrid => "app-grid",
-            SectionKind::AppWideGrid => "app-wide-grid",
-            SectionKind::Carousel => "carousel",
-            SectionKind::Links => "links",
-        }
-    }
-}
-
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct HomeSection {
     pub kind: SectionKind,

@@ -9,10 +9,6 @@ path = "src/main.rs"
 
 [dependencies]
 libarc = { path = "../libarc", package = "blossom-libarc" }
-cxx = "1"
-cxx-qt = "0.8"
-cxx-qt-lib = { version = "0.8", features = ["qt_full"] }
-cxx-qt-lib-extras = "0.8"
 tokio = { version = "1", features = ["full"] }
 zbus = { version = "5", features = ["tokio"] }
 serde = { version = "1", features = ["derive"] }
@@ -37,6 +33,3 @@ spdx = "0.13"
 [dependencies.libcosmic]
 git = "https://github.com/pop-os/libcosmic.git"
 features = ["wgpu", "xdg-portal"]
-
-[build-dependencies]
-cxx-qt-build = { version = "0.8", features = ["link_qt_object_files"] }

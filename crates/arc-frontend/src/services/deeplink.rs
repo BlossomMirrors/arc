@@ -1,6 +1,4 @@
-use cxx_qt_lib::{QString, QUrl};
 use ini::Ini;
-use std::sync::{Mutex, OnceLock};
 
 pub fn parse_flatpakref(content: &str) -> (String, String, String) {
     let ini = Ini::load_from_str(content).unwrap_or_default();
@@ -72,12 +70,10 @@ pub fn pkg_name_from_filename(filename: &str) -> String {
 
 fn local_path_from_arg(arg: &str) -> String {
     let path = if arg.starts_with("file:") {
-        let mut url = QUrl::from(arg);
-        if url.host_or_default().to_string().eq_ignore_ascii_case("localhost") {
-            url.set_host(&QString::default());
-        }
-        url.to_local_file()
-            .map(|p| p.to_string())
+        url::Url::parse(arg)
+            .ok()
+            .and_then(|url| url.to_file_path().ok())
+            .and_then(|p| p.to_str().map(str::to_string))
             .unwrap_or_else(|| arg.to_string())
     } else {
         arg.to_string()
@@ -181,29 +177,6 @@ pub fn parse_args(args: &[String]) -> Option<LaunchIntent> {
     }
 
     None
-}
-
-static INTENT: OnceLock<Mutex<Option<LaunchIntent>>> = OnceLock::new();
-
-pub fn init() {
-    let args: Vec<String> = std::env::args().collect();
-    let _ = INTENT.set(Mutex::new(parse_args(&args)));
-}
-
-pub fn set_intent(intent: Option<LaunchIntent>) {
-    if let Some(slot) = INTENT.get() {
-        *slot.lock().unwrap() = intent;
-    }
-}
-
-pub fn pending_opens_page() -> bool {
-    INTENT
-        .get()
-        .is_some_and(|m| m.lock().unwrap().as_ref().is_some_and(LaunchIntent::opens_page))
-}
-
-pub fn take_intent() -> Option<LaunchIntent> {
-    INTENT.get().and_then(|m| m.lock().unwrap().take())
 }
 
 #[cfg(test)]
