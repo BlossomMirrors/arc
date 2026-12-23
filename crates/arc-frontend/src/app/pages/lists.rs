@@ -597,7 +597,7 @@ impl App {
                 .push(status)
                 .into();
         }
-        let cards: Vec<Element<'_, Message>> = list.items.iter().map(|pkg| self.package_card(pkg)).collect();
+        let cards: Vec<Element<'_, Message>> = list.items.iter().map(|pkg| self.package_card(pkg, *key == ListKey::Installed)).collect();
         column = column.push(ui::grid_columns(cards, self.columns(ui::GRID_CARD_MIN_WIDTH), spacing.space_s));
         if list.fetching && !list.loading {
             column = column.push(
@@ -615,7 +615,7 @@ impl App {
             .into()
     }
 
-    fn package_card<'a>(&'a self, pkg: &'a Package) -> Element<'a, Message> {
+    fn package_card<'a>(&'a self, pkg: &'a Package, allow_remove: bool) -> Element<'a, Message> {
         let card = Card {
             id: pkg.id.clone(),
             name: pkg.name.clone(),
@@ -629,7 +629,7 @@ impl App {
                 &card,
                 self.tx.active_for(&pkg.id),
                 None,
-                true,
+                allow_remove,
                 Message::OpenApp(Seed::card(&card)),
             ),
             Hover::App(pkg.id.clone()),
