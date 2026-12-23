@@ -1,7 +1,7 @@
 use super::blocks::DescBlock;
 use super::home::Story;
 
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct CachedStory {
     pub title: String,
     pub banner_url: String,

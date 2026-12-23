@@ -88,6 +88,7 @@ fn local_path_from_arg(arg: &str) -> String {
         .unwrap_or(path)
 }
 
+#[derive(Debug, Clone)]
 pub enum LaunchIntent {
     Detail { pkg_id: String },
     List { slug: String },

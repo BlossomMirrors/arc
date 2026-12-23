@@ -1,7 +1,7 @@
 use futures_util::future::join_all;
 use libarc::ArcDaemonProxy;
 
-#[derive(serde::Serialize, serde::Deserialize, Default, Clone)]
+#[derive(Debug, serde::Serialize, serde::Deserialize, Default, Clone)]
 pub struct DescBlock {
     pub text: String,
     pub is_list_item: bool,

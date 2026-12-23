@@ -4,7 +4,7 @@ use futures_util::future::join_all;
 use libarc::ArcDaemonProxy;
 use std::collections::{HashMap, HashSet};
 
-#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, Default)]
 pub struct Card {
     pub id: String,
     pub name: String,
@@ -13,7 +13,7 @@ pub struct Card {
     pub installed: bool,
 }
 
-#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, Default)]
 pub struct HeroItem {
     pub id: String,
     pub banner_url: String,
@@ -26,7 +26,7 @@ pub struct HeroItem {
     pub apps: Vec<Card>,
 }
 
-#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, Default)]
 pub struct LinkItem {
     pub text: String,
     pub href: String,
@@ -34,7 +34,7 @@ pub struct LinkItem {
     pub app_id: String,
 }
 
-#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, Default)]
 pub struct Category {
     pub id: String,
     pub label: String,
@@ -76,7 +76,7 @@ impl SectionKind {
     }
 }
 
-#[derive(Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct HomeSection {
     pub kind: SectionKind,
     pub text: String,
@@ -115,7 +115,7 @@ pub struct HomePlan {
     pub pending: Vec<PendingSection>,
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Story {
     pub id: String,
     pub title: String,
@@ -536,7 +536,7 @@ pub async fn resolve_pending_section(
     (row_index, item, stories)
 }
 
-#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, Default)]
 pub struct ListData {
     pub slug: String,
     pub description: String,
@@ -601,7 +601,7 @@ pub async fn load_list(slug: &str) -> Option<ListData> {
     })
 }
 
-fn build_categories() -> Vec<Category> {
+pub fn build_categories() -> Vec<Category> {
     CATEGORY_DEFS
         .iter()
         .map(|(id, label, icon_name, color)| Category {

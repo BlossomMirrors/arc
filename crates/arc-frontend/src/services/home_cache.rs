@@ -12,6 +12,7 @@ pub fn load() -> Option<Vec<HomeSection>> {
     Some(snapshot.sections)
 }
 
+#[derive(Debug, Clone)]
 pub struct Preloaded {
     pub raw: Vec<HomeSection>,
     pub display: Vec<HomeSection>,
