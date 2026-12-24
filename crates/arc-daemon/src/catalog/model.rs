@@ -46,6 +46,7 @@ impl CatalogApp {
             homepage_url: self.homepage_url,
             content_rating: Some(self.content_rating).filter(|s| !s.is_empty()),
             is_runtime: self.is_runtime,
+            applet: false,
             categories: self.categories,
         }
     }

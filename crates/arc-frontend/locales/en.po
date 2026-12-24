@@ -26,6 +26,15 @@ msgstr "Remove"
 msgid "Start"
 msgstr "Start"
 
+msgid "Add to panel"
+msgstr "Add to panel"
+
+msgid "Added to the panel"
+msgstr "Added to the panel"
+
+msgid "Could not be added to the panel"
+msgstr "Could not be added to the panel"
+
 msgid "Update"
 msgstr "Update"
 

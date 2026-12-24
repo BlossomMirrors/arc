@@ -37,6 +37,9 @@ pub struct Package {
     pub content_rating: Option<String>,
     #[serde(default)]
     pub is_runtime: bool,
+    // an installed COSMIC panel applet which run_package adds to the panel instead of starting it
+    #[serde(default)]
+    pub applet: bool,
     #[serde(default)]
     pub categories: Vec<String>,
 }

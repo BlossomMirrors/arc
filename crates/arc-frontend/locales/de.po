@@ -26,6 +26,15 @@ msgstr "Entfernen"
 msgid "Start"
 msgstr "Starten"
 
+msgid "Add to panel"
+msgstr "Zur Leiste hinzufügen"
+
+msgid "Added to the panel"
+msgstr "Zur Leiste hinzugefügt"
+
+msgid "Could not be added to the panel"
+msgstr "Konnte nicht zur Leiste hinzugefügt werden"
+
 msgid "Update"
 msgstr "Aktualisieren"
 

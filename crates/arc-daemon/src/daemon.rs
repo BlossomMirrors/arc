@@ -79,6 +79,16 @@ impl Daemon {
         // the catalogue on disk answers right away so all of this runs in the background
         let warmup_provider = Arc::clone(&provider);
         spawn(async move {
+            match spawn_blocking(FlatpakProvider::ensure_cosmic_remote).await {
+                Ok(Ok(true)) => {
+                    info!("Added the COSMIC repository");
+                    // a new repository has no catalogue yet so this can not wait for the next hourly refresh
+                    crate::appstream_db::refresh_remotes_now().await;
+                }
+                Ok(Ok(false)) => {}
+                Ok(Err(e)) => warn!("Could not add the COSMIC repository: {e}"),
+                Err(e) => warn!("Could not add the COSMIC repository: {e}"),
+            }
             crate::appstream_db::refresh_remotes_if_due().await;
             spawn_blocking(crate::appstream_db::sync_if_stale).await.ok();
             if let Err(e) = warmup_provider.refresh_cache().await {

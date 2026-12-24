@@ -345,6 +345,7 @@ impl LutrisProvider {
             homepage_url: None,
             content_rating: None,
             is_runtime: false,
+            applet: false,
             categories: vec![],
         }
     }

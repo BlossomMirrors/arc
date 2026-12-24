@@ -21,6 +21,7 @@ fn entry_package(entry: AppStreamEntry) -> Package {
         homepage_url: entry.homepage_url,
         content_rating: Some(entry.content_rating).filter(|s| !s.is_empty()),
         is_runtime: false,
+        applet: false,
         categories: entry.categories,
     }
 }
@@ -32,6 +33,9 @@ use std::sync::Arc;
 use tokio::sync::{mpsc::UnboundedSender, Semaphore};
 use tokio::task::spawn_blocking;
 use tracing::warn;
+
+// the name add_remote_from_flatpakrepo derives from the title in data/cosmic.flatpakrepo
+const COSMIC_REMOTE: &str = "cosmic";
 
 pub struct FlatpakProvider {
     network_sem: Arc<Semaphore>,
@@ -223,6 +227,39 @@ fn run_update_transaction(
     attempt(false).or_else(|_| attempt(true))
 }
 
+fn is_applet_entry(content: &str) -> bool {
+    content
+        .lines()
+        .map(str::trim)
+        .skip_while(|l| *l != "[Desktop Entry]")
+        .skip(1)
+        .take_while(|l| !l.starts_with('['))
+        .filter_map(|l| l.split_once('='))
+        .any(|(key, value)| key.trim() == "X-CosmicApplet" && value.trim() != "false")
+}
+
+// the desktop file cosmic-panel starts the applet from which is not always named after the app
+fn applet_id(r: &libflatpak::InstalledRef) -> Option<String> {
+    let app_id = r.name()?;
+    let deploy = std::path::PathBuf::from(r.deploy_dir()?.as_str());
+    // flatpak drops X-CosmicApplet from the exported copy so only the one inside the app tells
+    let own = deploy.join("files/share/applications");
+    let mut ids: Vec<String> = std::fs::read_dir(deploy.join("export/share/applications"))
+        .ok()?
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|e| e == "desktop"))
+        .filter(|path| {
+            path.file_name()
+                .and_then(|name| std::fs::read_to_string(own.join(name)).ok())
+                .is_some_and(|content| is_applet_entry(&content))
+        })
+        .filter_map(|path| Some(path.file_stem()?.to_str()?.to_string()))
+        .collect();
+    ids.sort_by_key(|id| (*id != app_id.as_str(), id.clone()));
+    ids.into_iter().next()
+}
+
 fn installed_ref_to_package(r: &libflatpak::InstalledRef) -> Package {
     let id = r.name().map(|s| s.to_string()).unwrap_or_default();
     let is_runtime = r.kind() == libflatpak::RefKind::Runtime;
@@ -252,6 +289,7 @@ fn installed_ref_to_package(r: &libflatpak::InstalledRef) -> Package {
         homepage_url: None,
         content_rating: None,
         is_runtime,
+        applet: applet_id(r).is_some(),
         categories: vec![],
     }
 }
@@ -398,6 +436,7 @@ impl FlatpakProvider {
                     homepage_url: None,
                     content_rating: None,
                     is_runtime: false,
+                    applet: false,
                     categories: vec![],
                 });
             }
@@ -419,6 +458,7 @@ impl FlatpakProvider {
                         homepage_url: None,
                         content_rating: None,
                         is_runtime: false,
+                        applet: false,
                         categories: vec![],
                     });
                 }
@@ -737,7 +777,16 @@ impl FlatpakProvider {
         .map_err(|e| ArcError::TransactionFailed(e.to_string()))?
     }
 
-    const PROTECTED_REMOTES: &'static [&'static str] = &["flathub", "blossomos"];
+    const PROTECTED_REMOTES: &'static [&'static str] = &["flathub", "blossomos", COSMIC_REMOTE];
+
+    // adds the repository with the applets and returns whether it was missing
+    pub fn ensure_cosmic_remote() -> Result<bool, ArcError> {
+        if Self::list_remotes().iter().any(|r| r.name == COSMIC_REMOTE) {
+            return Ok(false);
+        }
+        Self::add_remote_from_flatpakrepo(include_str!("../../data/cosmic.flatpakrepo"))?;
+        Ok(true)
+    }
 
     pub fn list_remotes() -> Vec<RemoteInfo> {
         let cancel = libflatpak::gio::Cancellable::NONE;
@@ -1160,7 +1209,12 @@ impl PackageProvider for FlatpakProvider {
         let package_id = package_id.to_string();
         spawn_blocking(move || -> Result<(), ArcError> {
             let _cancel = libflatpak::gio::Cancellable::NONE;
-            let (_inst, _installed) = installation_with_app(&package_id)?;
+            let (_inst, installed) = installation_with_app(&package_id)?;
+
+            // an applet only works inside the panel
+            if let Some(applet) = applet_id(&installed) {
+                return crate::panel::add_applet(&applet);
+            }
 
             // Use flatpak run to launch the application
             let status = std::process::Command::new("flatpak")
@@ -1178,5 +1232,20 @@ impl PackageProvider for FlatpakProvider {
         })
         .await
         .map_err(|e| ArcError::TransactionFailed(e.to_string()))?
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn applets_are_known_by_their_desktop_entry() {
+        assert!(is_applet_entry("[Desktop Entry]\nName=Foo\nX-CosmicApplet=true\n"));
+        assert!(!is_applet_entry("[Desktop Entry]\nName=Foo\nX-CosmicApplet=false\n"));
+        assert!(!is_applet_entry("[Desktop Entry]\nName=Foo\n"));
+        assert!(!is_applet_entry(
+            "[Desktop Entry]\nName=Foo\n[Desktop Action a]\nX-CosmicApplet=true\n"
+        ));
     }
 }

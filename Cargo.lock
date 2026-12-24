@@ -300,6 +300,7 @@ dependencies = [
  "async-trait",
  "axum",
  "blossom-libarc",
+ "cosmic-config",
  "flate2",
  "futures-util",
  "image",

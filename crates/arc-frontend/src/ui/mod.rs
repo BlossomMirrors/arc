@@ -28,6 +28,7 @@ pub const NAV_WIDTH: f32 = 280.0;
 pub const PAGE_PADDING: f32 = 24.0;
 pub const DARK_BANNER_LUMA: f32 = 140.0;
 pub const ACTION_WIDTH: f32 = 112.0;
+pub const PANEL_ACTION_WIDTH: f32 = 176.0;
 pub const LINE_HEIGHT: f32 = 21.0;
 pub const CAPTION_HEIGHT: f32 = 17.0;
 
@@ -283,7 +284,16 @@ pub fn item_buttons<'a>(
                     Some(Message::Tx(Msg::Remove(app.clone()))),
                 ));
             }
-            row = row.push(action(tr!("Start"), custom_button(neutral_style), Msg::Launch(app.id.clone())));
+            row = row.push(if crate::services::applets::contains(&app.id) {
+                wide_button(
+                    tr!("Add to panel"),
+                    custom_button(neutral_style),
+                    Length::Fixed(PANEL_ACTION_WIDTH),
+                    Message::Tx(Msg::AddToPanel(app.id.clone())),
+                )
+            } else {
+                action(tr!("Start"), custom_button(neutral_style), Msg::Launch(app.id.clone()))
+            });
         }
         ButtonsMode::Install => {
             row = row.push(action(tr!("Install"), theme::Button::Suggested, Msg::RequestInstall(app.clone())));

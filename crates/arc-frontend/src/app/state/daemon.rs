@@ -1,6 +1,7 @@
 use crate::app::transactions::{TxInfo, TxKind, TxStatus};
 use crate::app::Message;
 use crate::runtime;
+use crate::services::applets;
 use cosmic::iced::futures::{SinkExt, Stream, StreamExt};
 use futures_util::future::join_all;
 use libarc::{ArcDaemonProxy, Package};
@@ -119,6 +120,7 @@ pub async fn updates_count(proxy: &ArcDaemonProxy<'static>) -> Option<u32> {
 }
 
 async fn sync(proxy: &ArcDaemonProxy<'static>, out: &mut Sender) {
+    applets::refresh(proxy).await;
     if let Some(txs) = retry(|| load_transactions(proxy)).await {
         send(out, Event::Transactions(txs)).await;
     }
@@ -195,6 +197,7 @@ async fn listen(proxy: &ArcDaemonProxy<'static>, out: &mut Sender) {
             }
             sig = changed.next() => {
                 if sig.is_none() { break }
+                applets::refresh(proxy).await;
                 Event::CatalogChanged
             }
             sig = started.next() => {
@@ -217,6 +220,10 @@ async fn listen(proxy: &ArcDaemonProxy<'static>, out: &mut Sender) {
                 let Some(sig) = sig else { break };
                 let Ok(args) = sig.args() else { continue };
                 let success = *args.success();
+                if success {
+                    // the buttons have to know what was installed before they show it
+                    applets::refresh(proxy).await;
+                }
                 send(out, Event::Finished {
                     tx_id: args.transaction_id().to_string(),
                     success,

@@ -8,6 +8,7 @@ mod http_api;
 mod kio;
 mod launcher_progress;
 mod media;
+mod panel;
 mod providers;
 mod transaction_manager;
 

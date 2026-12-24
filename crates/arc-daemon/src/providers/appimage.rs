@@ -764,6 +764,7 @@ fn parse_info(content: &str) -> Option<Package> {
             homepage_url: None,
             content_rating: None,
             is_runtime: false,
+            applet: false,
             categories: vec![],
     })
 }

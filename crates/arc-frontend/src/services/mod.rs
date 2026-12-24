@@ -1,3 +1,4 @@
+pub mod applets;
 pub mod autostart;
 pub mod blocks;
 pub mod deeplink;

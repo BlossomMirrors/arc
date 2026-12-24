@@ -1,5 +1,6 @@
 use crate::app::{daemon, App, AppRef, Dialog, Message, Task};
 use crate::runtime;
+use crate::tr;
 use std::collections::{HashMap, VecDeque};
 use std::time::Instant;
 
@@ -226,6 +227,8 @@ pub enum Msg {
     CancelFor(String),
     ClearFinished,
     Launch(String),
+    AddToPanel(String),
+    AddedToPanel(Result<(), String>),
     Resynced(Vec<TxInfo>),
 }
 
@@ -378,6 +381,14 @@ impl App {
                     }
                 });
                 Task::none()
+            }
+            Msg::AddToPanel(pkg_id) => cosmic::task::future(async move {
+                msg(Msg::AddedToPanel(crate::services::applets::add_to_panel(&pkg_id).await))
+            }),
+            Msg::AddedToPanel(Ok(())) => self.toast(tr!("Added to the panel")),
+            Msg::AddedToPanel(Err(e)) => {
+                tracing::warn!("{e}");
+                self.toast(tr!("Could not be added to the panel"))
             }
             Msg::Resynced(infos) => {
                 self.tx.merge(infos);
